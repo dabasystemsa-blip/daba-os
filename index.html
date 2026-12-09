@@ -3,342 +3,149 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DABA OS | نظام التشغيل المؤسسي والاقتصادي الشامل</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>DABA OS | منصة دابا</title>
   <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
-    .ptt-pulse { animation: ptt-ring 1.5s infinite; }
-    @keyframes ptt-ring {
-      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7); }
-      70% { box-shadow: 0 0 0 14px rgba(225, 29, 72, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
-    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:#f8fafc;color:#0f172a;padding-bottom:75px;line-height:1.5}
+    header{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 16px;position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+    .logo{width:38px;height:38px;border-radius:10px;background:#0f172a;color:#34d399;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center}
+    .badge{background:#d1fae5;color:#065f46;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+    select,input{border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;background:#fff}
+    .btn{border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer}
+    .btn-green{background:#059669;color:#fff}
+    .btn-dark{background:#0f172a;color:#fff}
+    .btn-amber{background:#f59e0b;color:#fff}
+    .btn-red{background:#e11d48;color:#fff}
+    main{max-width:1050px;margin:16px auto;padding:0 16px;display:flex;flex-direction:column;gap:14px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px}
+    .hero{background:#0f172a;color:#fff;border-radius:18px;padding:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+    .tool{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;cursor:pointer}
+    .hidden{display:none!important}
+    .ptt-bar{position:fixed;bottom:0;inset-x:0;background:#020617;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;z-index:40}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+    .modal-box{background:#fff;border-radius:18px;padding:18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:10px}
+    .chat-box{height:160px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:12px}
+    .msg{background:#fff;border:1px solid #e2e8f0;padding:8px 10px;border-radius:8px}
+    table{width:100%;border-collapse:collapse;font-size:12px;text-align:right;margin-top:10px}
+    th,td{padding:9px;border-bottom:1px solid #334155}
   </style>
 </head>
-<body class="pb-32">
-
-  <!-- الشريط العلوي السيادي -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-slate-900 text-emerald-400 font-black flex items-center justify-center text-2xl shadow-md">
-          د
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="logo">د</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <strong style="font-size:16px">منصة دابا</strong>
+          <span class="badge">اتصال مباشر فوري ●</span>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-black text-lg text-slate-900">منصة دابا</h1>
-            <span id="dbLiveBadge" class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">متصل بالسحابة الحية ●</span>
-          </div>
-          <p id="currentUserTag" class="text-[11px] text-slate-500">وضع الزائر • تصفح السوق أو سجل الدخول</p>
-        </div>
+        <div id="userTag" style="font-size:11px;color:#64748b">وضع الزائر • تصفح أو سجل الدخول</div>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- اللغات العالمية -->
-        <select id="globalLang" onchange="changeLanguage()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700">
-          <option value="ar">🇸🇦 العربية</option>
-          <option value="en">🇺🇸 English</option>
-          <option value="ur">🇵🇰 اردو</option>
-          <option value="bn">🇧🇩 বাংলা</option>
-          <option value="tl">🇵🇭 Tagalog</option>
-          <option value="fr">🇫🇷 Français</option>
-          <option value="zh">🇨🇳 中文</option>
-          <option value="es">🇪🇸 Español</option>
-        </select>
-
-        <!-- العملات العالمية -->
-        <select id="globalCurrency" onchange="updateCurrencyDisplay()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700">
-          <option value="SAR">SAR (ر.س)</option>
-          <option value="AED">AED (د.إ)</option>
-          <option value="USD">USD ($)</option>
-          <option value="EUR">EUR (€)</option>
-          <option value="GBP">GBP (£)</option>
-          <option value="EGP">EGP (ج.م)</option>
-          <option value="KWD">KWD (د.ك)</option>
-        </select>
-
-        <!-- محول الواجهات -->
-        <select id="portalSwitcher" onchange="switchPortal()" class="bg-slate-900 text-white rounded-xl px-3 py-1.5 text-xs font-extrabold">
-          <option value="PUBLIC_MARKET">🌐 الواجهة العامة والسوق</option>
-          <option value="WORKSPACE">🏢 واجهة العميل (التشغيل)</option>
-          <option value="SUPER_ADMIN">👑 واجهتك السيادية (أصل دابا)</option>
-        </select>
-
-        <button onclick="openModal('authModal')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm">
-          🔐 الدخول / استعادة الرمز
-        </button>
-      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <select id="currSel" onchange="updateCurr()"><option value="SAR">SAR</option><option value="AED">AED</option><option value="USD">USD</option></select>
+      <select id="portalSel" onchange="switchPortal()" style="background:#0f172a;color:#fff">
+        <option value="MARKET">🌐 السوق العام</option>
+        <option value="WORK">🏢 واجهة العميل</option>
+        <option value="ADMIN">👑 لوحتك السيادية</option>
+      </select>
+      <button class="btn btn-green" onclick="openM('authM')">🔐 الدخول / استعادة الرمز</button>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto p-4 space-y-6">
-
-    <!-- 1. الواجهة العامة والسوق المحوكم وأدوات ديبا -->
-    <section id="portal-PUBLIC_MARKET" class="space-y-6">
-      <div class="bg-gradient-to-l from-slate-900 to-slate-800 text-white rounded-3xl p-6 shadow-lg flex flex-wrap justify-between items-center gap-4">
-        <div class="max-w-2xl space-y-2">
-          <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full">سوق الأعمال والاقتصاد الموثق (KYB)</span>
-          <h2 class="text-2xl font-black">مرحباً بك في مجتمع وسوق دابا المفتوح</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            تصفح الصفقات والمناقصات وتابع نبض الاقتصاد مجاناً. لنشر الصفقات أو التفاوض، أنشئ حسابك المجاني المحوكم برقم السجل التجاري أو الهوية لحماية الجميع.
-          </p>
+  <main>
+    <section id="p-MARKET" style="display:flex;flex-direction:column;gap:14px">
+      <div class="hero">
+        <div>
+          <span class="badge" style="background:rgba(16,185,129,.2);color:#6ee7b7">سوق الأعمال الموثق (KYB)</span>
+          <h2 style="font-size:19px;margin-top:6px">مجتمع وسوق دابا المفتوح + أدوات ديبا</h2>
+          <p style="font-size:12px;color:#cbd5e1;margin-top:4px">تصفح الصفقات مجاناً أو أنشئ حساباً موثقاً بالسجل التجاري.</p>
         </div>
-        <div class="flex gap-2">
-          <button onclick="openModal('kybRegisterModal')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs px-5 py-3 rounded-2xl shadow-md">
-            + إنشاء حساب سوق مجاني (موثق)
-          </button>
+        <button class="btn btn-green" onclick="openM('kybM')">+ حساب سوق مجاني</button>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:14px">🧰 حقيبة أدوات ديبا المجانية (DEBA Tools)</strong>
+        <div class="grid">
+          <div class="tool" onclick="openM('eosbM')"><strong>🧮 حاسبة نهاية الخدمة</strong><p style="font-size:11px;color:#64748b;margin-top:4px">وفق نظام العمل السعودي</p></div>
+          <div class="tool" onclick="alert('مولد العقود واللوائح جاهز!')"><strong>📑 مولد العقود واللوائح</strong><p style="font-size:11px;color:#64748b;margin-top:4px">نماذج عمل معتمدة</p></div>
+          <div class="tool" onclick="alert('محاكي نطاقات ونسب التوطين جاهز!')"><strong>📊 محاكي نطاقات</strong><p style="font-size:11px;color:#64748b;margin-top:4px">حساب نسبة السعودة</p></div>
+          <div class="tool" onclick="alert('مساعد المعقبين وتنبيهات السجلات جاهز!')"><strong>🏛️ مساعد المعقبين</strong><p style="font-size:11px;color:#64748b;margin-top:4px">متابعة الرخص والسجلات</p></div>
         </div>
       </div>
 
-      <!-- حقيبة أدوات ديبا -->
-      <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
-        <div class="flex justify-between items-center border-b pb-3">
-          <div>
-            <h3 class="font-extrabold text-base text-slate-900">🧰 حقيبة أدوات ديبا الذكية (DEBA Business Tools)</h3>
-            <p class="text-xs text-slate-500">أدوات إدارية ومالية وقانونية مجانية لخدمة المنشآت ورواد الأعمال</p>
+      <div class="card" style="font-size:12px">
+        <strong style="font-size:14px">🤝 الصفقات الموثقة في السوق</strong>
+        <div class="tool" style="margin-top:10px">
+          <div style="display:flex;justify-content:space-between;font-weight:700">
+            <span style="color:#065f46">✔ شركة الأفق للمقاولات (موثق)</span>
+            <span><span class="c-val" data-sar="120000">120,000</span> <span class="c-sym">SAR</span></span>
           </div>
-          <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-3 py-1 rounded-full">مجانية 100%</span>
-        </div>
-
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div onclick="openModal('eosbCalcModal')" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50">
-            <div class="text-xl mb-2">🧮</div>
-            <h4 class="font-extrabold text-slate-900">حاسبة نهاية الخدمة</h4>
-            <p class="text-slate-500 mt-1">حساب المستحقات بدقة وفق مواد نظام العمل السعودي.</p>
-          </div>
-          <div onclick="alert('مولد العقود ولوائح تنظيم العمل جاهز للإصدار!')" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50">
-            <div class="text-xl mb-2">📑</div>
-            <h4 class="font-extrabold text-slate-900">مولد العقود واللوائح</h4>
-            <p class="text-slate-500 mt-1">إصدار عقود عمل ونماذج إدارية جاهزة للطباعة.</p>
-          </div>
-          <div onclick="alert('فاحص نسب التوطين ونطاقات الفوري جاهز!')" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50">
-            <div class="text-xl mb-2">📊</div>
-            <h4 class="font-extrabold text-slate-900">محاكي نطاقات والتوطين</h4>
-            <p class="text-slate-500 mt-1">اعرف نطاق منشأتك وعدد السعوديين المطلوب للنطاق الأخضر.</p>
-          </div>
-          <div onclick="alert('مساعد الخدمات والمعقبين وتنبيهات الرخص جاهز!')" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50">
-            <div class="text-xl mb-2">🏛️</div>
-            <h4 class="font-extrabold text-slate-900">مساعد الخدمات والمعقبين</h4>
-            <p class="text-slate-500 mt-1">دليل الإجراءات وتنبيهات انتهاء السجلات والرخص.</p>
-          </div>
+          <p style="margin:6px 0">مطلوب مقاول باطن لأعمال التكييف المركزي في جدة.</p>
+          <button class="btn btn-green" onclick="alert('تم فتح غرفة التفاوض المؤمنة!')">تقديم عرض سعر</button>
         </div>
       </div>
+    </section>
 
-      <!-- الصفقات الموثقة ونبض الاقتصاد X -->
-      <div class="grid lg:grid-cols-3 gap-5">
-        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
-          <div class="flex justify-between items-center border-b pb-3">
-            <h3 class="font-extrabold text-base text-slate-900">🤝 الصفقات والمناقصات الموثقة (B2B Market)</h3>
-            <button onclick="openModal('kybRegisterModal')" class="bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
-              + نشر صفقة موثقة
-            </button>
-          </div>
+    <section id="p-WORK" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+        <select id="shiftSel" onchange="adaptShift()">
+          <option value="FIXED">دوام مكتبي ثابت (08:00 - 16:00)</option>
+          <option value="247">ورديات مركبة 24/7 (مطارات / مصانع)</option>
+          <option value="TASK">الإنجاز = حاضر (صفر إدخال)</option>
+          <option value="GPS">فريق ميداني (GPS + صورة)</option>
+        </select>
+        <button class="btn btn-amber" onclick="alert('محرك التفصيل الصوتي (60 ثانية) جاهز لتوليد واجهتك!')">🎙️ تفصيل الواجهة بالصوت (60ث)</button>
+      </div>
 
-          <div class="space-y-3 text-xs">
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-              <div class="flex justify-between items-center">
-                <span class="font-extrabold text-emerald-800">✔ شركة الأفق للمقاولات (سجل تجاري موثق)</span>
-                <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold"><span class="curr-val" data-sar="120000">120,000</span> <span class="curr-sym">SAR</span></span>
-              </div>
-              <p class="text-slate-700 font-semibold">مطلوب مقاول باطن لتنفيذ أعمال التكييف المركزي لمشروع تجاري في جدة.</p>
-              <div class="flex justify-between items-center pt-2">
-                <button onclick="alert('تم فتح غرفة التفاوض المؤمنة مع صاحب الصفقة!')" class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl font-bold">تقديم عرض سعر</button>
-                <button onclick="alert('تم استلام البلاغ، وسيتم تجميد الإعلان تلقائياً في حال المخالفة.')" class="text-rose-600 font-bold hover:underline">🚩 إبلاغ عن مخالفة</button>
-              </div>
-            </div>
+      <div class="grid">
+        <div class="card" style="text-align:center">
+          <span id="shiftTag" class="badge" style="background:#0f172a;color:#fff">08:00 ص - 04:00 م</span>
+          <div style="margin:14px 0">
+            <button class="btn btn-green" style="width:115px;height:115px;border-radius:99px;font-size:14px" onclick="document.getElementById('punchMsg').innerHTML='✅ <b>تم التوثيق في السجل المحمي</b>.'">👆<br><span id="punchTxt">تسجيل حضور</span></button>
           </div>
+          <div id="punchMsg" style="font-size:11px;color:#64748b">جاهز للتسجيل بوقت الخادم.</div>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
-          <h3 class="font-extrabold text-base text-slate-900 border-b pb-3">📢 نبض السوق والاقتصاد (X)</h3>
-          <div class="space-y-3 text-xs">
-            <div class="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-1">
-              <span class="font-extrabold text-indigo-900">@DABA_Economy • رسمي</span>
-              <p class="text-slate-700 leading-relaxed">نمو قطاع الخدمات اللوجستية والتشغيل في المملكة بنسبة 18% خلال الربع الحالي.</p>
+        <div class="card" style="grid-column:span 2">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong style="font-size:14px">💬 غرفة العمليات الحية (مع حذف الصوت)</strong>
+            <select id="roomSel" onchange="loadMsgs()"><option value="general">غرفة العمليات</option></select>
+          </div>
+          <div id="chatBox" class="chat-box"></div>
+          <div id="voiceBar" class="hidden" style="background:#ffe4e6;padding:8px;border-radius:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:12px">
+            <span style="color:#be123c;font-weight:700">🔴 جاري التسجيل الصوتي...</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn" style="background:#fff;color:#e11d48" onclick="toggleVoice(false)">🗑️ حذف</button>
+              <button class="btn btn-green" onclick="sendVoice()">إرسال ✈️</button>
             </div>
+          </div>
+          <div id="chatInput" style="display:flex;gap:6px;margin-top:8px">
+            <input id="msgInp" type="text" placeholder="اكتب رسالتك هنا..." style="flex:1">
+            <button class="btn" style="background:#f1f5f9" onclick="toggleVoice(true)">🎙️</button>
+            <button class="btn btn-dark" onclick="sendMsg()">إرسال</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. واجهة العميل المتكيفة (Core Workspace UI) -->
-    <section id="portal-WORKSPACE" class="hidden space-y-6">
-      <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-wrap justify-between items-center gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-extrabold text-slate-700">نظام الدوام المفعّل:</span>
-<select id="worldShiftSelect" onchange="adaptShiftUI()" class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-3 py-1.5 text-xs font-bold">
-            <option value="OFFICE_FIXED">دوام مكتبي ثابت (08:00 - 16:00)</option>
-            <option value="SHIFT_247">ورديات مركبة 24/7 (مطارات / مصانع)</option>
-            <option value="TASK_BASED">الإنجاز = حاضر (صفر إدخال)</option>
-            <option value="FIELD_GPS">فريق ميداني (GPS + صورة)</option>
-          </select>
+    <section id="p-ADMIN" class="hidden">
+      <div class="card" style="background:#0f172a;color:#fff">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="font-size:17px">👑 برج المراقبة السيادي (Super Admin)</h2>
+          <button class="btn btn-dark" style="border:1px solid #334155;color:#34d399" onclick="loadCompanies()">🔄 تحديث</button>
         </div>
-        <button type="button" onclick="openModal('voiceBuilderModal')" class="bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-extrabold">🎙️ تفصيل الواجهة بالصوت (60ث)</button>
-      </div>
-
-      <div class="grid lg:grid-cols-3 gap-5">
-        <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm text-center space-y-4">
-          <div class="flex justify-between items-center">
-            <span id="shiftTag" class="bg-slate-900 text-white text-[11px] font-bold px-3 py-1 rounded-full">08:00 ص - 04:00 م</span>
-            <button type="button" onclick="toggleOfflineMode()" id="offlineToggle" class="text-[11px] bg-slate-100 font-bold px-2.5 py-1 rounded-lg">📡 متصل بالسحابة</button>
-          </div>
-          <button type="button" onclick="handlePunch()" class="w-36 h-36 mx-auto rounded-full bg-emerald-600 text-white font-black text-base shadow-xl flex flex-col items-center justify-center">
-            <span class="text-2xl mb-1">👆</span><span id="punchText">تسجيل حضور</span>
-          </button>
-          <div id="punchStatusMsg" class="bg-slate-50 p-3 rounded-2xl text-xs text-slate-600">جاهز للتسجيل بوقت الخادم.</div>
-        </div>
-
-        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col justify-between space-y-3">
-          <div class="flex justify-between items-center border-b pb-2.5">
-            <h3 class="font-extrabold text-base">💬 غرفة العمليات الحية (مع حذف الصوت)</h3>
-            <select id="activeRoomSelect" onchange="loadRoomMessages()" class="bg-slate-100 border rounded-xl px-2.5 py-1 text-xs font-bold"><option value="general">غرفة العمليات</option></select>
-          </div>
-          <div id="chatMessagesBox" class="h-48 overflow-y-auto space-y-2 bg-slate-50 p-3 rounded-2xl border text-xs"></div>
-          <div id="voicePreviewBar" class="hidden bg-rose-50 border border-rose-200 p-3 rounded-2xl flex justify-between items-center text-xs">
-            <span id="recStateText" class="font-extrabold text-rose-800">🔴 جاري التسجيل...</span>
-            <div class="flex gap-2">
-              <button type="button" onclick="deleteRecordedVoice()" class="bg-white border border-rose-300 text-rose-600 px-3 py-1 rounded-xl font-bold">🗑️ حذف</button>
-              <button type="button" onclick="sendRecordedVoice()" class="bg-emerald-600 text-white px-4 py-1 rounded-xl font-bold">إرسال ✈️</button>
-            </div>
-          </div>
-          <div id="chatInputArea" class="flex gap-2">
-            <input id="chatTextInput" type="text" placeholder="اكتب رسالتك هنا..." class="flex-1 border rounded-xl px-3.5 py-2.5 text-xs">
-            <button type="button" onclick="startVoiceDraft()" class="bg-slate-100 p-2.5 rounded-xl">🎙️</button>
-            <button type="button" onclick="sendTextMessage()" class="bg-slate-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl">إرسال</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="portal-SUPER_ADMIN" class="hidden space-y-5">
-      <div class="bg-slate-900 text-white rounded-3xl p-6 space-y-4">
-        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-          <h2 class="text-xl font-black">👑 برج المراقبة السيادي (Super Admin)</h2>
-          <button type="button" onclick="loadCompaniesAdmin()" class="bg-slate-800 text-emerald-400 px-4 py-2 rounded-xl text-xs font-bold">🔄 تحديث</button>
-        </div>
-        <table class="w-full text-xs text-right">
-          <thead><tr class="bg-slate-800 text-slate-300"><th class="p-3">المنشأة</th><th class="p-3">السجل</th><th class="p-3">الباقة</th><th class="p-3">الحالة</th></tr></thead>
-          <tbody id="adminCompaniesBody" class="divide-y divide-slate-800"></tbody>
-        </table>
+        <table><thead><tr><th>المنشأة</th><th>السجل</th><th>الباقة</th><th>الحالة</th></tr></thead><tbody id="adminBody"></tbody></table>
       </div>
     </section>
   </main>
 
-  <div class="fixed bottom-0 inset-x-0 bg-slate-950 text-white z-40 px-4 py-2.5 flex justify-between items-center">
-    <select id="pttTargetChannel" class="bg-slate-900 border border-slate-700 text-white rounded-xl px-3 py-1.5 text-xs font-bold">
-      <option value="ALL">📡 الكنترول: بث لجميع الفرق</option><option value="FIELD">🏗️ الفريق الميداني</option>
-    </select>
-    <button type="button" onmousedown="this.textContent='🔴 جاري البث المباشر...'" onmouseup="this.textContent='🎙️ اضغط للتحدث (كنترول)'" class="bg-rose-600 text-white font-bold text-xs px-5 py-2.5 rounded-2xl">🎙️ اضغط للتحدث (كنترول)</button>
+  <div class="ptt-bar">
+    <select style="background:#1e293b;color:#fff;border-color:#334155"><option>📡 الكنترول: بث لجميع الفرق</option><option>🏗️ الفريق الميداني</option></select>
+    <button class="btn btn-red" onmousedown="this.textContent='🔴 جاري البث...'" onmouseup="this.textContent='🎙️ اضغط للتحدث'">🎙️ اضغط للتحدث</button>
   </div>
 
-  <div id="authModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-6 max-w-md w-full space-y-4 text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold text-base">🔐 الدخول الموحد واستعادة الرمز</h3><button type="button" onclick="closeModal('authModal')" class="font-bold text-lg">✕</button></div>
-      <div id="loginView" class="space-y-3">
-        <p class="text-slate-500">حسابك السيادي: <b>ADMIN-01</b> والرمز <b>123456</b></p>
-        <input id="loginEmpCode" type="text" value="ADMIN-01" class="w-full border rounded-xl p-3 font-bold">
-        <input id="loginPinCode" type="password" value="123456" class="w-full border rounded-xl p-3 font-bold">
-        <button type="button" onclick="executeRealLogin()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">تسجيل الدخول الحي عبر Supabase</button>
-        <button type="button" onclick="toggleRecoveryView(true)" class="w-full text-indigo-600 font-bold">نسيت الرمز؟ استعده مجاناً عبر شات دابا</button>
-      </div>
-      <div id="recoveryBotView" class="hidden space-y-3">
-        <p class="bg-indigo-50 p-3 rounded-xl text-indigo-900 font-bold">🤖 أدخل الجوال/البريد + آخر 4 أرقام من الهوية:</p>
-        <input id="recPhoneOrEmail" type="text" placeholder="الجوال أو البريد" class="w-full border rounded-xl p-2.5">
-        <input id="recLast4Id" type="text" maxlength="4" placeholder="آخر 4 أرقام من الهوية" class="w-full border rounded-xl p-2.5">
-        تحقق وأصدر رمزاً جديداً</button>
-        <button type="button" onclick="toggleRecoveryView(false)" class="w-full text-slate-500 font-bold">رجوع</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="kybRegisterModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-6 max-w-md w-full space-y-3 text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold text-base">🛡️ تسجيل حساب سوق محوكم (مجاني)</h3><button type="button" onclick="closeModal('kybRegisterModal')" class="font-bold text-lg">✕</button></div>
-      <input type="text" placeholder="اسم المنشأة" class="w-full border rounded-xl p-2.5"><input type="text" placeholder="رقم السجل التجاري / 700 / الهوية" class="w-full border rounded-xl p-2.5">
-      <button type="button" onclick="alert('تم توثيق الحساب بنجاح!');closeModal('kybRegisterModal')" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">تفعيل الحساب مجاناً</button>
-    </div>
-  </div>
-
-  <div id="eosbCalcModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-6 max-w-md w-full space-y-3 text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold text-base">🧮 حاسبة نهاية الخدمة</h3><button type="button" onclick="closeModal('eosbCalcModal')" class="font-bold text-lg">✕</button></div>
-      <input id="eosbSalary" type="number" placeholder="الراتب الإجمالي" class="w-full border rounded-xl p-2.5"><input id="eosbYears" type="number" placeholder="سنوات الخدمة" class="w-full border rounded-xl p-2.5">
-      <button type="button" onclick="calcEOSB()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">احسب</button>
-      <div id="eosbResult" class="hidden p-3 bg-emerald-50 rounded-xl font-bold text-emerald-900 text-center"></div>
-    </div>
-  </div>
-
-  <div id="voiceBuilderModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-6 max-w-md w-full space-y-3 text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold text-base">🎙️ تفصيل نظامك بالصوت (60 ثانية)</h3><button type="button" onclick="closeModal('voiceBuilderModal')" class="font-bold text-lg">✕</button></div>
-      <p>تحدث عن شركتك وسيتم تفريغ الصوت في الجداول وحذفه فوراً (PDPL).</p>
-      <button type="button" onclick="alert('تم تفصيل الواجهة بنجاح!');closeModal('voiceBuilderModal')" class="w-full bg-amber-500 text-white font-bold py-3 rounded-xl">ابدأ التحدث</button>
-    </div>
-  </div>
-
-  <script>
-    const supabaseClient = window.supabase.createClient('https://mebgnatarxzhlpdwiq.supabase.co', 'sb_publishable_mMyYC2WdA5rXbfNaEdnuGg_mIo5BGKs');
-    let currentUser = null;
-    const openModal = id => document.getElementById(id).classList.remove('hidden');
-    const closeModal = id => document.getElementById(id).classList.add('hidden');
-    function switchPortal() {
-      const val = document.getElementById('portalSwitcher').value;
-      ['WORKSPACE', 'PUBLIC_MARKET', 'SUPER_ADMIN'].forEach(p => document.getElementById('portal-' + p).classList.toggle('hidden', p !== val));
-      if (val === 'SUPER_ADMIN') loadCompaniesAdmin();
-      if (val === 'WORKSPACE') loadRoomsAndMessages();
-    }
-    async function executeRealLogin() {
-      const code = document.getElementById('loginEmpCode').value.trim();
-      const pin = document.getElementById('loginPinCode').value.trim();
-      const { data, error } = await supabaseClient.rpc('verify_daba_login', { p_emp_code: code, p_pin: pin });
-      if (error || !data || !data.success) { alert(data?.message || 'تأكد من البيانات'); return; }
-      currentUser = data.user;
-      document.getElementById('currentUserTag').textContent = `مرحباً: ${currentUser.full_name} (${currentUser.role})`;
-      closeModal('authModal');
-      document.getElementById('portalSwitcher').value = currentUser.role === 'super_admin' ? 'SUPER_ADMIN' : 'WORKSPACE';
-      switchPortal();
-      alert(`أهلاً بك يا ${currentUser.full_name}!`);
-    }
-    async function loadCompaniesAdmin() {
-      const { data } = await supabaseClient.from('companies').select('*');
-      if (data) document.getElementById('adminCompaniesBody').innerHTML = data.map(c => `<tr><td class="p-3 font-bold">${c.name}</td><td class="p-3">${c.commercial_register || '-'}</td><td class="p-3 text-emerald-400">${c.plan}</td><td class="p-3">● نشط</td></tr>`).join('');
-    }
-    async function loadRoomsAndMessages() {
-      const { data: rooms } = await supabaseClient.from('workspace_rooms').select('*');
-      if (rooms && rooms.length) { document.getElementById('activeRoomSelect').innerHTML = rooms.map(r => `<option value="${r.id}">${r.title}</option>`).join(''); loadRoomMessages(); }
-    }
-    async function loadRoomMessages() {
-      const roomId = document.getElementById('activeRoomSelect').value;
-      if (!roomId || roomId === 'general') return;
-      const { data: msgs } = await supabaseClient.from('room_messages').select('*').eq('room_id', roomId).order('created_at', { ascending: true });
-      document.getElementById('chatMessagesBox').innerHTML = (msgs && msgs.length) ? msgs.map(m => `<div class="bg-white p-2.5 rounded-xl border"><b>عضو:</b> ${m.content}</div>`).join('') : '<div class="text-center text-slate-400 py-3">ابدأ المحادثة...</div>';
-    }
-    async function sendTextMessage() {
-      const inp = document.getElementById('chatTextInput'), text = inp.value.trim();
-      if (!text) return;
-      document.getElementById('chatMessagesBox').insertAdjacentHTML('beforeend', `<div class="bg-white p-2.5 rounded-xl border"><b>أنت:</b> ${text}</div>`);
-      inp.value = '';
-      if (currentUser) {
-        const roomId = document.getElementById('activeRoomSelect').value;
-        if (roomId && roomId !== 'general') await supabaseClient.from('room_messages').insert({ company_id: '11111111-1111-1111-1111-111111111111', room_id: roomId, sender_id: currentUser.id, msg_type: 'text', content: text });
-      }
-    }
-    function adaptShiftUI() {
-      const m = { OFFICE_FIXED: ['08:00 ص - 04:00 م', 'تسجيل حضور'], SHIFT_247: ['وردية 24/7', 'بدء الوردية'], TASK_BASED: ['الإنجاز = حاضر', 'إغلاق المهام'], FIELD_GPS: ['ميداني GPS', 'بصمة موقع'] }[document.getElementById('worldShiftSelect').value];
-      document.getElementById('shiftTag').textContent = m[0]; document.getElementById('punchText').textContent = m[1];
-    }
-    const handlePunch = () => document.getElementById('punchStatusMsg').innerHTML = '✅ <b>تم التوثيق في السجل المحمي</b>.';
-    const startVoiceDraft = () => { document.getElementById('chatInputArea').classList.add('hidden'); document.getElementById('voicePreviewBar').classList.remove('hidden'); };
-    const deleteRecordedVoice = () => { document.getElementById('voicePreviewBar').classList.add('hidden'); document.getElementById('chatInputArea').classList.remove('hidden'); };
-    const sendRecordedVoice = () => { deleteRecordedVoice(); document.getElementById('chatMessagesBox').insertAdjacentHTML('beforeend', `<div class="bg-emerald-50 p-2.5 rounded-xl border"><b>أنت:</b> 🎙️ رسالة صوتية</div>`); };
-    const rates = { SAR: 1, AED: 0.98, USD: 0.27 };
-    function updateCurrencyDisplay() { const c = document.getElementById('globalCurrency').value; document.querySelectorAll('.curr-val').forEach(e => e.textContent = Math.round(e.dataset.sar * rates[c]).toLocaleString()); document.querySelectorAll('.curr-sym').forEach(e => e.textContent = c); }
-    const toggleRecoveryView = s => { document.getElementById('loginView').classList.toggle('hidden', s); document.getElementById('recoveryBotView').classList.toggle('hidden', !s); };
-    const verifyIdentityAndReset = () => { alert('✅ تم التحقق! رمزك المؤقت الجديد: 8492'); toggleRecoveryView(false); closeModal('authModal'); };
-    function calcEOSB() { const s = +document.getElementById('eosbSalary').value, y = +document.getElementById('eosbYears').value; if (s && y) { const r = document.getElementById('eosbResult'); r.textContent = `المستحق: ${Math.round(y <= 5 ? (s/2)*y : (s/2)*5 + s*(y-5)).toLocaleString()} ر.س`; r.classList.remove('hidden'); } }
-    const changeLanguage = () => document.documentElement.dir = ['ar', 'ur'].includes(document.getElementById('globalLang').value) ? 'rtl' : 'ltr';
-  </script>
-</body>
-</html>
+  <div id="authM" class="modal hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center"><strong>🔐 الدخول الموحد واستعادة الرمز</strong><button class="btn" onclick="closeM('authM')">✕</button></div>
