@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DABA OS | نظام التشغيل المؤسسي والاقتصادي الشامل</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
+    .ptt-pulse { animation: ptt-ring 1.5s infinite; }
+    @keyframes ptt-ring {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+  </style>
+</head>
+<body class="pb-32">
+
+  <!-- الشريط العلوي السيادي -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-slate-900 text-emerald-400 font-black flex items-center justify-center text-2xl shadow-md">
+          د
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-lg text-slate-900">منصة دابا</h1>
+            <span id="dbLiveBadge" class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">متصل بالسحابة الحية ●</span>
+          </div>
+          <p id="currentUserTag" class="text-[11px] text-slate-500">وضع الزائر • تصفح السوق أو سجل الدخول</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- اللغات العالمية -->
+        <select id="globalLang" onchange="changeLanguage()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700">
+          <option value="ar">🇸🇦 العربية</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="ur">🇵🇰 اردو</option>
+          <option value="bn">🇧🇩 বাংলা</option>
+          <option value="tl">🇵🇭 Tagalog</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="es">🇪🇸 Español</option>
+        </select>
+
+        <!-- العملات العالمية -->
+        <select id="globalCurrency" onchange="updateCurrencyDisplay()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700">
+          <option value="SAR">SAR (ر.س)</option>
+          <option value="AED">AED (د.إ)</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="EGP">EGP (ج.م)</option>
+          <option value="KWD">KWD (د.ك)</option>
+        </select>
+
+        <!-- محول الواجهات -->
+        <select id="portalSwitcher" onchange="switchPortal()" class="bg-slate-900 text-white rounded-xl px-3 py-1.5 text-xs font-extrabold">
+          <option value="PUBLIC_MARKET">🌐 الواجهة العامة والسوق</option>
+          <option value="WORKSPACE">🏢 واجهة العميل (التشغيل)</option>
+          <option value="SUPER_ADMIN">👑 واجهتك السيادية (أصل دابا)</option>
+        </select>
+
+        <button onclick="openModal('authModal')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm">
+          🔐 الدخول / استعادة الرمز
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 space-y-6">
+
+    <!-- 1. الواجهة العامة والسوق المحوكم وأدوات ديبا -->
+    <section id="portal-PUBLIC_MARKET" class="space-y-6">
+      <div class="bg-gradient-to-l from-slate-900 to-slate-800 text-white rounded-3xl p-6 shadow-lg flex flex-wrap justify-between items-center gap-4">
+        <div class="max-w-2xl space-y-2">
+          <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full">سوق الأعمال والاقتصاد الموثق (KYB)</span>
+          <h2 class="text-2xl font-black">مرحباً بك في مجتمع وسوق دابا المفتوح</h2>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            تصفح الصفقات والمناقصات وتابع نبض الاقتصاد مجاناً. لنشر الصفقات أو التفاوض، أنشئ حسابك المجاني المحوكم برقم السجل التجاري أو الهوية لحماية الجميع.
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openModal('kybRegisterModal')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs px-5 py-3 rounded-2xl shadow-md">
+            + إنشاء حساب سوق مجاني (موثق)
+          </button>
+        </div>
+      </div>
+
+      <!-- حقيبة أدوات ديبا -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+        <div class="flex justify-between items-center border-b pb-3">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">🧰 حقيبة أدوات ديبا الذكية (DEBA Business Tools)</h3>
+            <p class="text-xs text-slate-500">أدوات إدارية ومالية وقانونية مجانية لخدمة المنشآت ورواد الأعمال</p>
+          </div>
+          <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-3 py-1 rounded-full">مجانية 100%</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div onclick="openModal('eosbCalcModal')" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50">
+            <div class="text-xl mb-2">🧮</div>
+            <h4 class="font-extrabold text-slate-900">حاسبة نهاية الخدمة</h4>
+            <p class="text-slate-500 mt-1">حساب المستحقات بدقة وفق مواد نظام العمل السعودي.</p>
+          </div>
+          <div onclick="alert('مولد العقود ولوائح تنظيم العمل جاهز للإصدار!')" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50">
+            <div class="text-xl mb-2">📑</div>
+            <h4 class="font-extrabold text-slate-900">مولد العقود واللوائح</h4>
+            <p class="text-slate-500 mt-1">إصدار عقود عمل ونماذج إدارية جاهزة للطباعة.</p>
+          </div>
+          <div onclick="alert('فاحص نسب التوطين ونطاقات الفوري جاهز!')" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50">
+            <div class="text-xl mb-2">📊</div>
+            <h4 class="font-extrabold text-slate-900">محاكي نطاقات والتوطين</h4>
+            <p class="text-slate-500 mt-1">اعرف نطاق منشأتك وعدد السعوديين المطلوب للنطاق الأخضر.</p>
+          </div>
+          <div onclick="alert('مساعد الخدمات والمعقبين وتنبيهات الرخص جاهز!')" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition bg-slate-50">
+            <div class="text-xl mb-2">🏛️</div>
+            <h4 class="font-extrabold text-slate-900">مساعد الخدمات والمعقبين</h4>
+            <p class="text-slate-500 mt-1">دليل الإجراءات وتنبيهات انتهاء السجلات والرخص.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- الصفقات الموثقة ونبض الاقتصاد X -->
+      <div class="grid lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="font-extrabold text-base text-slate-900">🤝 الصفقات والمناقصات الموثقة (B2B Market)</h3>
+            <button onclick="openModal('kybRegisterModal')" class="bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+              + نشر صفقة موثقة
+            </button>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="font-extrabold text-emerald-800">✔ شركة الأفق للمقاولات (سجل تجاري موثق)</span>
+                <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold"><span class="curr-val" data-sar="120000">120,000</span> <span class="curr-sym">SAR</span></span>
+              </div>
+              <p class="text-slate-700 font-semibold">مطلوب مقاول باطن لتنفيذ أعمال التكييف المركزي لمشروع تجاري في جدة.</p>
+              <div class="flex justify-between items-center pt-2">
+                <button onclick="alert('تم فتح غرفة التفاوض المؤمنة مع صاحب الصفقة!')" class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl font-bold">تقديم عرض سعر</button>
+                <button onclick="alert('تم استلام البلاغ، وسيتم تجميد الإعلان تلقائياً في حال المخالفة.')" class="text-rose-600 font-bold hover:underline">🚩 إبلاغ عن مخالفة</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+          <h3 class="font-extrabold text-base text-slate-900 border-b pb-3">📢 نبض السوق والاقتصاد (X)</h3>
+          <div class="space-y-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-1">
+              <span class="font-extrabold text-indigo-900">@DABA_Economy • رسمي</span>
+              <p class="text-slate-700 leading-relaxed">نمو قطاع الخدمات اللوجستية والتشغيل في المملكة بنسبة 18% خلال الربع الحالي.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. واجهة العميل المتكيفة (Core Workspace UI) -->
+    <section id="portal-WORKSPACE" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-wrap justify-between items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-extrabold text-slate-700">نظام الدوام المفعّل:</span>
