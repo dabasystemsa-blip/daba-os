@@ -207,7 +207,7 @@
     </div>
   </div> 
   <script>
-    const SB_URL = 'https://supabase.co';
+    const SB_URL = 'https://rnebgntarxzhlpdwiwq.supabase.co';
     const SB_KEY = 'sb_publishable_mMyYC2WdA5rXbfNaEdnuGg_mIo5BGKs';
     const HEADERS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
     let user = null;
@@ -223,7 +223,7 @@
     }
 
     async function doLogin() {
-      const code = document.getElementById('empCode').value.trim();
+      const code = document.getElementById('empCode').value.trim().toUpperCase();
       const pin = document.getElementById('pinCode').value.trim();
       const errBox = document.getElementById('loginErr');
       const btn = document.getElementById('loginBtn');
